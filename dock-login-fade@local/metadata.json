@@ -1,0 +1,7 @@
+{
+  "uuid": "dock-login-fade@local",
+  "name": "Dock Login Fade",
+  "description": "登录时等 Blur my Shell 挂载模糊背景，再将 Dash to Dock 和背景一起淡入。",
+  "shell-version": ["51"],
+  "version": 1
+}
