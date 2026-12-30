@@ -5,7 +5,8 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 const FADE_MS = 240;
 const SETTLE_MS = 90;
-const LIMIT_MS = 2600;
+const LIMIT_MS = 900;
+const BLUR = 'blur-my-shell@aunetx';
 const elapsed = () => GLib.get_monotonic_time() / 1000;
 
 function hasBlur(box) {
@@ -14,10 +15,10 @@ function hasBlur(box) {
 
 export default class DockLoginFade extends Extension {
     enable() {
-        // Do nothing on manual enable, screen unlock, or ordinary non-delayed logins.
-        const pending = GLib.build_filenamev([GLib.get_home_dir(), '.local', 'state',
-            'gnome-blur-delay', 'pending']);
-        if (!Main.layoutManager._startingUp || !GLib.file_test(pending, GLib.FileTest.EXISTS))
+        // No dependency on a separate login service. Respect manual opt-out.
+        if (!Main.layoutManager._startingUp ||
+            !global.settings.get_strv('enabled-extensions').includes(BLUR) ||
+            global.settings.get_strv('disabled-extensions').includes(BLUR))
             return;
 
         this._boxes = new Map();
@@ -49,7 +50,7 @@ export default class DockLoginFade extends Extension {
         // Leave the native slide, hover, icon opacity, allocation and struts alone.
         const box = dock._slider?.get_child?.();
         if (box?.get_name() !== 'dashtodockBox' || this._boxes.has(box) ||
-            box.opacity !== 255 || hasBlur(box))
+            box.opacity !== 255)
             return;
         const item = {destroy: box.connect('destroy', () => this._boxes?.delete(box))};
         this._boxes.set(box, item);
